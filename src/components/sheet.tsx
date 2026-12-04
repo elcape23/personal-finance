@@ -7,6 +7,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
   const dialog = useRef<HTMLDialogElement>(null);
   const [closing, setClosing] = useState(false);
   const { offset, dragged, handlers } = useDragDown(() => setClosing(true));
+  const aboveKeyboard = useAreaAboveKeyboard();
 
   useEffect(() => {
     const element = dialog.current;
@@ -25,18 +26,50 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
       ref={dialog}
       aria-label={label}
       data-closing={closing || undefined}
+      data-keyboard={aboveKeyboard ? true : undefined}
       onCancel={(event) => { event.preventDefault(); setClosing(true); }}
       onClick={(event) => { if (event.target === event.currentTarget && !dragged()) setClosing(true); }}
       {...handlers}
-      style={offset !== null && !closing ? { transform: `translateY(${offset}px)`, transition: "none" } : undefined}
-      className="sheet mx-auto mt-auto mb-0 w-full max-w-column touch-none rounded-t-[34px] bg-sheet text-label select-none [--color-card:var(--color-sheet-card)] [--color-separator:var(--color-sheet-separator)] [@media(max-height:500px)]:touch-auto"
+      style={aboveKeyboard}
+      className="sheet mx-auto h-full max-h-none w-full max-w-column touch-none flex-col justify-end overflow-visible bg-transparent text-label select-none open:flex [--color-card:var(--color-sheet-card)] [--color-separator:var(--color-sheet-separator)]"
     >
-      <div className="flex flex-col gap-[18px] px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+24px)]">
-        <span className="h-[5px] w-9 self-center rounded-full bg-faint" />
+      {/* The shadows continue the sheet behind the keyboard, which is see-through at its edges. */}
+      <div
+        style={offset !== null && !closing ? { transform: `translateY(${offset}px)`, transition: "none" } : undefined}
+        className="flex max-h-full touch-none flex-col gap-[18px] overflow-y-auto rounded-t-[34px] bg-sheet px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+24px)] shadow-[0_200px_var(--color-sheet),0_400px_var(--color-sheet)] in-data-keyboard:pb-3 [@media(max-height:500px)]:touch-auto"
+      >
+        <span className="h-[5px] w-9 shrink-0 self-center rounded-full bg-faint" />
         {children(() => setClosing(true))}
       </div>
     </dialog>
   );
+}
+
+/**
+ * The part of the screen above the on-screen keyboard, while it is open. iPhones
+ * don't resize the page for the keyboard; they scroll it, which can hide the sheet's top.
+ */
+function useAreaAboveKeyboard() {
+  const [area, setArea] = useState<{ top: number; height: number }>();
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () => {
+      // Multiplied by the scale, so zooming in doesn't count as a keyboard.
+      const open = document.documentElement.clientHeight - viewport.height * viewport.scale > 150;
+      setArea(open ? { top: viewport.offsetTop, height: viewport.height } : undefined);
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  return area;
 }
 
 /** Follows a downward drag. A long or fast one calls `onRelease`; otherwise the element returns to its place. */

@@ -50,7 +50,7 @@ export function AddSheet({ person: signedIn, options, onClose }: { person: strin
             onChange={(event) => setAmount(cleanAmount(event.target.value, dollars))}
             className="-mt-4 w-full bg-transparent text-center text-large-title outline-none select-text"
           />
-          <div className="rounded-card bg-card pl-4">
+          <div className="min-h-26 touch-none overflow-y-auto overscroll-contain rounded-card bg-card pl-4 in-data-keyboard:touch-pan-y">
             <FormRow label="Merchant">
               <input value={merchant} onChange={(event) => setMerchant(event.target.value)} placeholder="Required" className={`${FIELD} outline-none`} />
             </FormRow>
