@@ -21,15 +21,18 @@ const PATHS = {
   check: "M4 12l5 5L20 6",
   close: "M5 5l14 14M19 5L5 19",
   plus: "M12 4v16M4 12h16",
+  tabHome: "M12 3.5l8.5 7.5v8.5h-6v-6h-5v6h-6V11z",
+  tabSpending: "M4.5 13h2.5v7H4.5zM10.75 4h2.5v16h-2.5zM17 9h2.5v11H17z",
+  tabAccount: "M12 4a3.75 3.75 0 1 0 0 7.5a3.75 3.75 0 1 0 0-7.5M4.5 20c0-3.5 3.3-5.5 7.5-5.5s7.5 2 7.5 5.5z",
   chart: "M6 20V10M12 20V4M18 20v-7",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
 };
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 24, weight = 2, className }: { name: IconName; size?: number; weight?: number; className?: string }) {
+export function Icon({ name, size = 24, weight = 2, filled = false, className }: { name: IconName; size?: number; weight?: number; filled?: boolean; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className ?? ""}`}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className ?? ""}`}>
       <path d={PATHS[name]} />
     </svg>
   );

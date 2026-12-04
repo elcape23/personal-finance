@@ -53,13 +53,6 @@ export function HomeScreen({ transactions, bills, billHistory }: { transactions:
         <h2 className="mt-2 ml-1 text-title2">Latest Transactions</h2>
         <TransactionList transactions={transactions} showMethod />
       </section>
-
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+24px)] mx-auto flex max-w-column justify-end px-5">
-        {/* TODO: open the "add transaction" flow. The prototype leaves this as a placeholder. */}
-        <button type="button" aria-label="Add" className="pointer-events-auto flex size-15 items-center justify-center rounded-full glass">
-          <Icon name="plus" size={26} weight={2.6} />
-        </button>
-      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BarChart, ChartSummary } from "@/components/bar-chart";
 import { Icon, Tile } from "@/components/icon";
+import { useTabs } from "@/components/tabs";
 import { List, MoreMenu, Row, RowText, ScreenHeader, Segmented } from "@/components/ui";
 import { TODAY, addDays, dayMonth, startOfMonth } from "@/lib/dates";
 import { transactionsHref } from "@/lib/filters";
@@ -18,6 +19,14 @@ export function SpendingScreen({ transactions, history }: { transactions: Transa
   const [from, setFrom] = useState(startOfMonth(addDays(startOfMonth(LAST_MONTH_END), -1)));
   const [to, setTo] = useState(LAST_MONTH_END);
 
+  // Tapping a tab starts the screen over on the current month.
+  const { tabOf, taps } = useTabs();
+  const [lastTaps, setLastTaps] = useState(taps);
+  if (taps !== lastTaps) {
+    setLastTaps(taps);
+    setMode("this");
+  }
+
   const comparison = mode === "compare" ? comparisonView(transactions, history, from, to) : null;
   const view = comparison ?? (mode === "last" ? lastMonthView(history, groupBy) : thisMonthView(transactions, groupBy));
   const by = comparison ? "category" : groupBy;
@@ -29,7 +38,7 @@ export function SpendingScreen({ transactions, history }: { transactions: Transa
 
   return (
     <>
-      <ScreenHeader scrolledTitle={view.title} onBack={() => setMode("this")}>
+      <ScreenHeader scrolledTitle={view.title} hasBack={tabOf("/spending") !== "/spending"} onBack={() => setMode("this")}>
         <MoreMenu
           items={[
             { label: "This Month", checked: mode === "this", onSelect: () => setMode("this") },

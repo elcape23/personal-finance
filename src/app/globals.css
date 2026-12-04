@@ -88,6 +88,10 @@
   --text-figure: 24px;
   --text-figure--line-height: 30px;
   --text-figure--font-weight: 700;
+  --text-tab: 11px;
+  --text-tab--line-height: 13px;
+  --text-tab--letter-spacing: 0;
+  --text-tab--font-weight: 600;
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-caption--letter-spacing: 0;
@@ -175,6 +179,20 @@ html[data-slide="pop"]::view-transition-old(root) {
 }
 html[data-slide="pop"]::view-transition-new(root) {
   animation-name: from-left;
+}
+
+/* The tab bar and add button stay put while screens slide. */
+::view-transition-group(tab-bar),
+::view-transition-group(add-button) {
+  border-radius: 31px;
+}
+::view-transition-old(tab-bar),
+::view-transition-old(add-button) {
+  display: none;
+}
+::view-transition-new(tab-bar),
+::view-transition-new(add-button) {
+  animation: none;
 }
 
 @keyframes from-right {

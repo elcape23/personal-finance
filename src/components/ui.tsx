@@ -38,15 +38,17 @@ export const useTitleHidden = () => useSyncExternalStore(subscribeToScroll, () =
 export const HEADER = "sticky top-0 z-10 -mx-4 flex items-center justify-between bg-linear-to-b from-ground from-86% to-transparent px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-2.5";
 
 /** `title` shows in the bar, replaced by `scrolledTitle` once the large title is out of view. */
-export function ScreenHeader({ title, scrolledTitle, onBack, children }: { title?: string; scrolledTitle?: string; onBack?: () => void; children?: ReactNode }) {
+export function ScreenHeader({ title, scrolledTitle, hasBack = true, onBack, children }: { title?: string; scrolledTitle?: string; hasBack?: boolean; onBack?: () => void; children?: ReactNode }) {
   const goBack = useGoBack();
   const titleHidden = useTitleHidden();
   return (
     <header className={`${HEADER} mb-2.5`}>
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <button type="button" aria-label="Back" onClick={() => { onBack?.(); goBack(); }} className="flex size-12 shrink-0 items-center justify-center rounded-full glass">
-          <Icon name="back" weight={2.5} />
-        </button>
+        {hasBack && (
+          <button type="button" aria-label="Back" onClick={() => { onBack?.(); goBack(); }} className="flex size-12 shrink-0 items-center justify-center rounded-full glass">
+            <Icon name="back" weight={2.5} />
+          </button>
+        )}
         <span className="truncate text-bar font-semibold">{(titleHidden && scrolledTitle) || title}</span>
       </div>
       {children}
