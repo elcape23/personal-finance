@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/* Design tokens. Colors are light-dark(light value, dark value). */
+@theme static {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", sans-serif;
+
+  --color-ground: light-dark(#f2f2f7, #000000);
+  --color-card: light-dark(#ffffff, #1c1c1e);
+  --color-inset: light-dark(#f2f2f7, #2c2c2e);
+  --color-sheet: light-dark(#f2f2f7, #1c1c1e);
+  --color-sheet-card: light-dark(#ffffff, #2c2c2e);
+  --color-sheet-separator: light-dark(#c6c6c8, #48484a);
+  --color-label: light-dark(#000000, #ffffff);
+  --color-secondary: light-dark(#6e6e73, #a1a1a8);
+  --color-disabled: #8e8e93;
+  --color-separator: light-dark(#c6c6c8, #38383a);
+  --color-grid: light-dark(#e5e5ea, #2c2c2e);
+  --color-track: light-dark(#ececf0, #2c2c2e);
+  --color-faint: light-dark(#c7c7cc, #545458);
+  --color-chevron: light-dark(#c4c4c7, #5a5a5f);
+  --color-fill: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.28));
+  --color-selected: light-dark(#ffffff, #636366);
+  --color-tint: light-dark(#007aff, #0a84ff);
+  --color-action: #007aff;
+  --color-paid: light-dark(#248a3d, #30d158);
+  --color-soon: light-dark(#c93400, #ff9f0a);
+
+  --color-blue: light-dark(#007aff, #0a84ff);
+  --color-green: light-dark(#34c759, #30d158);
+  --color-indigo: light-dark(#5856d6, #5e5ce6);
+  --color-orange: light-dark(#ff9500, #ff9f0a);
+  --color-pink: light-dark(#ff2d55, #ff375f);
+  --color-purple: light-dark(#af52de, #bf5af2);
+  --color-red: light-dark(#ff3b30, #ff453a);
+  --color-teal: light-dark(#30b0c7, #40c8e0);
+  --color-yellow: light-dark(#ffcc00, #ffd60a);
+  --color-cyan: light-dark(#32ade6, #64d2ff);
+  --color-gray: #8e8e93;
+
+  /* In px, so only text follows the device's text size. */
+  --spacing: 4px;
+  --spacing-summary: calc(76px + 3 * var(--grow));
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-card: 26px;
+  --container-column: 430px;
+
+  /* Text that grows with the device's text size, by the same amount for every style, as on iOS. */
+  --text-display: calc(40px + var(--grow));
+  --text-display--line-height: calc(48px + var(--grow));
+  --text-display--font-weight: 700;
+  --text-large-title: calc(34px + var(--grow));
+  --text-large-title--line-height: calc(41px + var(--grow));
+  --text-large-title--letter-spacing: 0.4px;
+  --text-large-title--font-weight: 700;
+  --text-title1: calc(28px + var(--grow));
+  --text-title1--line-height: calc(34px + var(--grow));
+  --text-title1--letter-spacing: 0.4px;
+  --text-title1--font-weight: 700;
+  --text-title2: calc(22px + var(--grow));
+  --text-title2--line-height: calc(28px + var(--grow));
+  --text-title2--letter-spacing: -0.3px;
+  --text-title2--font-weight: 700;
+  --text-title3: calc(20px + var(--grow));
+  --text-title3--line-height: calc(25px + var(--grow));
+  --text-title3--font-weight: 600;
+  --text-body: calc(17px + var(--grow));
+  --text-body--line-height: calc(22px + var(--grow));
+  --text-body--letter-spacing: -0.4px;
+  --text-subhead: calc(15px + var(--grow));
+  --text-subhead--line-height: calc(20px + var(--grow));
+  --text-subhead--letter-spacing: -0.2px;
+  --text-footnote: calc(13px + var(--grow));
+  --text-footnote--line-height: calc(18px + var(--grow));
+  --text-footnote--letter-spacing: -0.1px;
+  --text-badge: max(11px, calc(12px + var(--grow)));
+  --text-badge--line-height: calc(16px + var(--grow));
+  --text-badge--letter-spacing: 0;
+
+  /* Text that keeps its size: bars, segmented controls, small cards and charts. */
+  --text-bar: 17px;
+  --text-bar--line-height: 22px;
+  --text-bar--letter-spacing: -0.4px;
+  --text-control: 15px;
+  --text-control--line-height: 20px;
+  --text-control--letter-spacing: -0.2px;
+  --text-figure: 24px;
+  --text-figure--line-height: 30px;
+  --text-figure--font-weight: 700;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--letter-spacing: 0;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --grow: clamp(-2px, 1rem - 17px, 6px);
+    --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* 17px by default. iPhones and iPads use the text size from Settings. */
+  html {
+    font-size: 106.25%;
+  }
+  @supports (font: -apple-system-body) {
+    @media (pointer: coarse) {
+      html {
+        font: -apple-system-body;
+      }
+    }
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility glass {
+  background: light-dark(rgb(255 255 255 / 0.62), rgb(44 44 46 / 0.6));
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 0.5px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.16)),
+    inset 0 1px 1px light-dark(#ffffff, rgb(255 255 255 / 0.28)),
+    0 6px 24px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+/* More opaque, for menus with text over other content. */
+@utility glass-menu {
+  @apply glass;
+  background: light-dark(rgb(255 255 255 / 0.86), rgb(44 44 46 / 0.86));
+}
+
+/* The pay sheet slides up, follows a drag, and slides back down. */
+.sheet {
+  animation: from-below 0.4s var(--ease-ios);
+  transition: transform 0.3s var(--ease-ios);
+}
+.sheet::backdrop {
+  background-color: rgb(0 0 0 / 0.2);
+  animation: dim-in 0.3s;
+  transition: background-color 0.3s;
+}
+.sheet[data-closing] {
+  transform: translateY(100%);
+}
+.sheet[data-closing]::backdrop {
+  background-color: transparent;
+}
+
+/* Screens slide in from the right and back out again (see screen-transition.tsx). */
+::view-transition {
+  background: var(--color-ground);
+}
+::view-transition-image-pair(root) {
+  --column: min(100vw, var(--container-column));
+  clip-path: inset(0 calc((100vw - var(--column)) / 2));
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  --column: min(100vw, var(--container-column));
+  mix-blend-mode: normal;
+  animation: 0.42s var(--ease-ios) both;
+}
+html[data-slide="push"]::view-transition-new(root) {
+  animation-name: from-right;
+}
+html[data-slide="push"]::view-transition-old(root) {
+  animation-name: to-left;
+}
+html[data-slide="pop"]::view-transition-old(root) {
+  animation-name: to-right;
+  z-index: 1;
+}
+html[data-slide="pop"]::view-transition-new(root) {
+  animation-name: from-left;
+}
+
+@keyframes from-right {
+  from { transform: translateX(var(--column)); }
+}
+@keyframes to-right {
+  to { transform: translateX(var(--column)); }
+}
+@keyframes from-left {
+  from { transform: translateX(calc(var(--column) * -0.3)); filter: brightness(0.85); }
+}
+@keyframes to-left {
+  to { transform: translateX(calc(var(--column) * -0.3)); filter: brightness(0.85); }
+}
+@keyframes from-below {
+  from { transform: translateY(100%); }
+}
+@keyframes dim-in {
+  from { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet::backdrop {
+    animation: none;
+    transition: none;
+  }
+}
