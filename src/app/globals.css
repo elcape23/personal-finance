@@ -45,6 +45,7 @@
   --radius-xl: 12px;
   --radius-card: 26px;
   --container-column: 430px;
+  --shadow-float: 0 6px 24px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5));
 
   /* Text that grows with the device's text size, by the same amount for every style, as on iOS. */
   --text-display: calc(40px + var(--grow));
@@ -136,7 +137,7 @@
   background: light-dark(rgb(255 255 255 / 0.86), rgb(44 44 46 / 0.86));
 }
 
-/* The pay sheet slides up, follows a drag, and slides back down. */
+/* Sheets slide up, follow a drag, and slide back down. */
 .sheet {
   animation: from-below 0.4s var(--ease-ios);
   transition: transform 0.3s var(--ease-ios);

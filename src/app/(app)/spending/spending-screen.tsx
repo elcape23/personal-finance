@@ -5,19 +5,18 @@ import { BarChart, ChartSummary } from "@/components/bar-chart";
 import { Icon, Tile } from "@/components/icon";
 import { useTabs } from "@/components/tabs";
 import { List, MoreMenu, Row, RowText, ScreenHeader, Segmented } from "@/components/ui";
-import { TODAY, addDays, dayMonth, startOfMonth } from "@/lib/dates";
+import { addDays, addMonths, dayMonth, startOfMonth } from "@/lib/dates";
 import { transactionsHref } from "@/lib/filters";
 import { formatAmount, plural } from "@/lib/format";
 import { comparisonView, lastMonthView, thisMonthView, type Group } from "@/lib/spending";
-import type { GroupBy, SpendingHistory, Transaction } from "@/lib/types";
+import type { GroupBy, MonthTotals, Transaction } from "@/lib/types";
 
-const LAST_MONTH_END = addDays(startOfMonth(TODAY), -1);
-
-export function SpendingScreen({ transactions, history }: { transactions: Transaction[]; history: SpendingHistory }) {
+/** `transactions` covers this month and the last one. */
+export function SpendingScreen({ today, transactions, history }: { today: string; transactions: Transaction[]; history: MonthTotals }) {
   const [mode, setMode] = useState<"this" | "last" | "compare">("this");
   const [groupBy, setGroupBy] = useState<GroupBy>("category");
-  const [from, setFrom] = useState(startOfMonth(addDays(startOfMonth(LAST_MONTH_END), -1)));
-  const [to, setTo] = useState(LAST_MONTH_END);
+  const [from, setFrom] = useState(addMonths(today, -2));
+  const [to, setTo] = useState(addDays(startOfMonth(today), -1));
 
   // Tapping a tab starts the screen over on the current month.
   const { tabOf, taps } = useTabs();
@@ -27,8 +26,8 @@ export function SpendingScreen({ transactions, history }: { transactions: Transa
     setMode("this");
   }
 
-  const comparison = mode === "compare" ? comparisonView(transactions, history, from, to) : null;
-  const view = comparison ?? (mode === "last" ? lastMonthView(history, groupBy) : thisMonthView(transactions, groupBy));
+  const comparison = mode === "compare" ? comparisonView(history, from, to) : null;
+  const view = comparison ?? (mode === "last" ? lastMonthView(transactions, groupBy, today) : thisMonthView(transactions, groupBy, today));
   const by = comparison ? "category" : groupBy;
 
   function describe({ key, amount, count }: Group) {
@@ -52,9 +51,9 @@ export function SpendingScreen({ transactions, history }: { transactions: Transa
         {comparison ? (
           <div className="flex h-14 items-center gap-1 rounded-full bg-card px-3.5">
             <Icon name="calendar" size={22} className="text-tint" />
-            <DateField label="From" value={from} min={`${TODAY.slice(0, 4)}-01-01`} max={to} onChange={setFrom} />
+            <DateField label="From" value={from} min={addMonths(today, -11)} max={to} onChange={setFrom} />
             <span aria-hidden="true" className="text-faint">–</span>
-            <DateField label="To" value={to} min={from} max={TODAY} onChange={setTo} />
+            <DateField label="To" value={to} min={from} max={today} onChange={setTo} />
           </div>
         ) : (
           <Segmented options={{ category: "Category", merchant: "Merchant", method: "Payment" }} value={groupBy} onChange={setGroupBy} />

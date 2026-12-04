@@ -1,5 +1,4 @@
 import type { IconName } from "@/components/icon";
-import type { BillGroupId, BillPayment, CardId, CategoryId } from "./types";
 
 /** Defined, with their dark versions, in globals.css. */
 export const COLORS = {
@@ -8,39 +7,44 @@ export const COLORS = {
   yellow: "var(--color-yellow)", cyan: "var(--color-cyan)", gray: "var(--color-gray)", faint: "var(--color-faint)",
 };
 
-export const CATEGORIES: Record<CategoryId, { name: string; color: string; icon: IconName }> = {
-  groceries: { name: "Groceries", color: COLORS.yellow, icon: "groceries" },
-  food: { name: "Food & Drink", color: COLORS.orange, icon: "food" },
-  transport: { name: "Transport", color: COLORS.blue, icon: "transport" },
-  baby: { name: "Baby", color: COLORS.pink, icon: "baby" },
-  home: { name: "Home & Services", color: COLORS.green, icon: "home" },
-  subs: { name: "Subscriptions", color: COLORS.purple, icon: "subs" },
-};
-export const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[];
-
-export const CARDS: Record<CardId, { name: string; short: string; color: string }> = {
-  visa: { name: "VISA Galicia", short: "VISA", color: COLORS.indigo },
-  master: { name: "Mastercard Galicia", short: "Master", color: COLORS.red },
-  mp: { name: "Mercado Pago", short: "MP", color: COLORS.cyan },
-  deel: { name: "Deel (USD)", short: "Deel", color: COLORS.purple },
-  debit: { name: "Galicia debit", short: "Debit", color: COLORS.orange },
-  cash: { name: "Cash", short: "Cash", color: COLORS.green },
+/** Looks for the categories in Notion. One that isn't here gets a gray receipt. */
+const CATEGORIES: Record<string, [IconName, keyof typeof COLORS]> = {
+  Supermercado: ["groceries", "yellow"], Salidas: ["food", "orange"], Transporte: ["transport", "blue"], "Bebé": ["baby", "pink"],
+  Hogar: ["home", "green"], "Membresías": ["subs", "purple"], Delivery: ["food", "red"], Impuestos: ["bank", "indigo"],
+  Comida: ["food", "teal"], Abogado: ["receipt", "indigo"], Ahorros: ["wallet", "green"], Alarma: ["bolt", "red"],
+  Alquiler: ["home", "indigo"], Aprendizaje: ["receipt", "cyan"], "Cañas": ["food", "yellow"], Celular: ["wifi", "green"],
+  "Ciudadanía": ["bank", "blue"], "Cuidado personal": ["baby", "purple"], "Electrónica": ["bolt", "blue"], Entretenimiento: ["subs", "pink"],
+  Eventos: ["receipt", "orange"], Expensas: ["home", "teal"], Extras: ["dollar", "cyan"], Farmacia: ["baby", "teal"],
+  "Fútbol": ["bolt", "green"], Gimnasio: ["flame", "orange"], "Inglés": ["receipt", "blue"], Inversiones: ["dollar", "green"],
+  Kiosco: ["groceries", "pink"], "Obra Social": ["baby", "red"], Regalos: ["receipt", "pink"], Ropa: ["groceries", "purple"],
+  Salud: ["baby", "red"], Tarjeta: ["card", "indigo"], Trabajo: ["wallet", "blue"], Viajes: ["transport", "cyan"], WiFi: ["wifi", "teal"],
 };
 
-/** Accounts that bills can be paid from. */
-export const ACCOUNTS: { id: string; name: string; detail: string; color: string; icon: IconName; paysBills: boolean }[] = [
-  { id: "galicia", name: "Galicia Account", detail: "Transfer · ARS", color: COLORS.orange, icon: "bank", paysBills: true },
-  { id: "mpacc", name: "Mercado Pago", detail: "Transfer · ARS", color: COLORS.cyan, icon: "wallet", paysBills: true },
-  { id: "cash", name: "Cash", detail: "Pay at branch or Rapipago", color: COLORS.green, icon: "cash", paysBills: true },
-  { id: "wallbit", name: "Wallbit", detail: "USD balance", color: COLORS.purple, icon: "dollar", paysBills: false },
+export function categoryLook(name: string): { name: string; icon: IconName; color: string } {
+  const [icon, color] = CATEGORIES[name] ?? ["receipt", "gray"];
+  return { name, icon, color: COLORS[color] };
+}
+
+/** The first one whose text is in the method's name applies. */
+const METHODS: [text: string, short: string, color: keyof typeof COLORS][] = [
+  ["VISA Galicia", "VISA", "pink"], ["VISA", "VISA", "indigo"], ["Mastercard", "Master", "red"], ["AMEX", "AMEX", "yellow"], ["Macro", "Macro", "teal"],
+  ["Crédito MercadoPago", "MP", "cyan"], ["MercadoPago", "MP", "blue"], ["Débito", "Debit", "orange"], ["Efectivo", "Cash", "green"],
+  ["Deel", "Deel", "purple"], ["Wallbit", "Wallbit", "purple"], ["Astropay", "Astropay", "green"], ["PersonalPay", "Personal", "cyan"],
+  ["Transferencia", "Transfer", "blue"], ["Crédito", "Credit", "indigo"],
 ];
 
-export const BILL_GROUPS: Record<BillGroupId, { name: string; color: string }> = {
-  cards: { name: "Card Statements", color: COLORS.indigo },
-  home: { name: "Home & Services", color: COLORS.green },
-  subs: { name: "Subscriptions", color: COLORS.purple },
-};
+export function methodLook(name: string) {
+  const [, short, color] = METHODS.find(([text]) => name.includes(text)) ?? [, name, "gray" as const];
+  return { name, short, color: COLORS[color], icon: "card" as const };
+}
 
-export const BILL_PAYMENT_COLORS: Record<BillPayment, string> = {
-  Cash: COLORS.green, Transfer: COLORS.blue, "Auto-debit": COLORS.orange, VISA: COLORS.indigo,
-};
+/** Whether a payment method is a dollar account. */
+export const isDollars = (method: string) => method === "Deel" || method === "Wallbit";
+
+/** Accounts that bills can be paid from. `method` is what paying from it is called in Notion. */
+export const ACCOUNTS: { id: string; name: string; method: string; detail: string; color: string; icon: IconName; paysBills: boolean }[] = [
+  { id: "galicia", name: "Galicia Account", method: "Transferencia", detail: "Transfer · ARS", color: COLORS.orange, icon: "bank", paysBills: true },
+  { id: "mpacc", name: "Mercado Pago", method: "MercadoPago", detail: "Transfer · ARS", color: COLORS.cyan, icon: "wallet", paysBills: true },
+  { id: "cash", name: "Cash", method: "Efectivo", detail: "Pay at branch or Rapipago", color: COLORS.green, icon: "cash", paysBills: true },
+  { id: "wallbit", name: "Wallbit", method: "Wallbit", detail: "USD balance", color: COLORS.purple, icon: "dollar", paysBills: false },
+];

@@ -1,43 +1,29 @@
-import type { IconName } from "@/components/icon";
-
 export type Currency = "ARS" | "USD";
-export type CategoryId = "groceries" | "food" | "transport" | "baby" | "home" | "subs";
-export type CardId = "visa" | "master" | "mp" | "deel" | "debit" | "cash";
 
+/** An expense from the Gastos database. Categories, methods and people are named as they are in Notion. */
 export type Transaction = {
   id: string;
   merchant: string;
-  category: CategoryId;
+  category: string;
   amount: number;
   currency: Currency;
   /** What it was paid with. */
-  method: CardId;
-  location: string;
+  method: string;
+  /** Who it was for. */
+  person: string;
   date: string;
   hour: number;
+  paid: boolean;
+  /** Repeats every month, like rent. */
+  fixed: boolean;
 };
 
 export type GroupBy = "category" | "merchant" | "method";
-export type GroupTotal = { key: string; amount: number; count: number; /** Sets a merchant's icon. */ category?: CategoryId };
-export type CategoryTotals = Partial<Record<CategoryId, number>>;
 
-/** Totals for past months, which have no individual transactions. */
-export type SpendingHistory = {
-  lastMonth: { weeks: number[]; groups: Record<GroupBy, GroupTotal[]> };
-  /** January up to last month. */
-  months: CategoryTotals[];
-};
+/** Pesos spent per category, by month ("2026-12"). */
+export type MonthTotals = Record<string, Record<string, number>>;
 
-export type BillGroupId = "cards" | "home" | "subs";
-export type BillPayment = "Cash" | "Transfer" | "Auto-debit" | "VISA";
+/** The choices Notion offers for an expense. */
+export type ExpenseOptions = { categories: string[]; methods: string[]; people: string[] };
 
-export type Bill = {
-  id: string;
-  name: string;
-  amount: number;
-  due: string;
-  payWith: BillPayment;
-  group: BillGroupId;
-  icon: IconName;
-  color: string;
-};
+export type NewExpense = Pick<Transaction, "merchant" | "category" | "amount" | "method" | "person" | "date">;

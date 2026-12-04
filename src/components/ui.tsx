@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { CARDS, CATEGORIES } from "@/lib/catalog";
+import { categoryLook, methodLook } from "@/lib/catalog";
 import { relativeDate } from "@/lib/dates";
 import { formatAmount } from "@/lib/format";
 import type { Transaction } from "@/lib/types";
@@ -42,17 +42,21 @@ export function ScreenHeader({ title, scrolledTitle, hasBack = true, onBack, chi
   const goBack = useGoBack();
   const titleHidden = useTitleHidden();
   return (
-    <header className={`${HEADER} mb-2.5`}>
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        {hasBack && (
-          <button type="button" aria-label="Back" onClick={() => { onBack?.(); goBack(); }} className="flex size-12 shrink-0 items-center justify-center rounded-full glass">
-            <Icon name="back" weight={2.5} />
-          </button>
-        )}
-        <span className="truncate text-bar font-semibold">{(titleHidden && scrolledTitle) || title}</span>
-      </div>
-      {children}
-    </header>
+    <>
+      {/* Next.js opens a new screen at the top only if its first element has scrolled away, which a sticky one never does. */}
+      <div />
+      <header className={`${HEADER} mb-2.5`}>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {hasBack && (
+            <button type="button" aria-label="Back" onClick={() => { onBack?.(); goBack(); }} className="flex size-12 shrink-0 items-center justify-center rounded-full glass">
+              <Icon name="back" weight={2.5} />
+            </button>
+          )}
+          <span className="truncate text-bar font-semibold">{(titleHidden && scrolledTitle) || title}</span>
+        </div>
+        {children}
+      </header>
+    </>
   );
 }
 
@@ -122,16 +126,16 @@ export function RowText({ title, lines }: { title: string; lines: ReactNode[] })
   );
 }
 
-export function TransactionList({ transactions, showMethod = false }: { transactions: Transaction[]; showMethod?: boolean }) {
+export function TransactionList({ transactions, today, showMethod = false }: { transactions: Transaction[]; today: string; showMethod?: boolean }) {
   if (!transactions.length) return <p className="rounded-card bg-card px-4 py-5 text-center text-secondary">No Transactions</p>;
   return (
     <List>
       {transactions.map((t) => (
-        <Row key={t.id} href={`/transactions/${t.id}`} tile={<span className="mt-[11px] self-start"><Tile {...CATEGORIES[t.category]} /></span>}>
-          <RowText title={t.merchant} lines={[t.location, relativeDate(t.date)]} />
+        <Row key={t.id} href={`/transactions/${t.id}`} tile={<span className="mt-[11px] self-start"><Tile {...categoryLook(t.category)} /></span>}>
+          <RowText title={t.merchant} lines={[relativeDate(t.date, today)]} />
           <span className="flex flex-col items-end gap-1 self-start">
             {formatAmount(t.amount, t.currency)}
-            {showMethod && <span className="rounded-md bg-fill px-1.5 py-px text-badge font-semibold text-secondary">{CARDS[t.method].short}</span>}
+            {showMethod && <span className="rounded-md bg-fill px-1.5 py-px text-badge font-semibold text-secondary">{methodLook(t.method).short}</span>}
           </span>
         </Row>
       ))}

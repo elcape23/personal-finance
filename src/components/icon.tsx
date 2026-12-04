@@ -19,6 +19,7 @@ const PATHS = {
   back: "M15 4l-8 8 8 8",
   chevron: "M9 5l7 7-7 7",
   check: "M4 12l5 5L20 6",
+  upDown: "M8 9l4-4 4 4M8 15l4 4 4-4",
   close: "M5 5l14 14M19 5L5 19",
   plus: "M12 4v16M4 12h16",
   tabHome: "M12 3.5l8.5 7.5v8.5h-6v-6h-5v6h-6V11z",

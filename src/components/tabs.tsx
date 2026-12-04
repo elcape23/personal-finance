@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, use, useState, type ReactNode } from "react";
+import type { ExpenseOptions } from "@/lib/types";
+import { AddSheet } from "./add-sheet";
 import { Icon, type IconName } from "./icon";
 
 const TABS: { href: string; name: string; icon: IconName }[] = [
@@ -49,7 +51,8 @@ export function TabsProvider({ children }: { children: ReactNode }) {
 }
 
 /** The floating tab bar and the add button. Search has its own bar instead. */
-export function TabBar() {
+export function TabBar({ person, options }: { /** Who is signed in. */ person: string; options: ExpenseOptions }) {
+  const [adding, setAdding] = useState(false);
   const pathname = usePathname();
   const { tabOf, tapTab } = useTabs();
   if (pathname === "/search") return null;
@@ -67,10 +70,10 @@ export function TabBar() {
           );
         })}
       </nav>
-      {/* TODO: open the "add transaction" flow. The prototype leaves this as a placeholder. */}
-      <button type="button" aria-label="Add" className="flex size-15.5 shrink-0 items-center justify-center rounded-full glass [view-transition-name:add-button]">
+      <button type="button" aria-label="Add Transaction" onClick={() => setAdding(true)} className="flex size-15.5 shrink-0 items-center justify-center rounded-full bg-action text-white shadow-float [view-transition-name:add-button]">
         <Icon name="plus" size={26} weight={2.6} />
       </button>
+      {adding && <AddSheet person={person} options={options} onClose={() => setAdding(false)} />}
     </div>
   );
 }

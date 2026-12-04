@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/icon";
-import { CARDS, CATEGORIES, COLORS } from "./catalog";
-import type { CardId, CategoryId, Transaction } from "./types";
+import { COLORS, categoryLook, methodLook } from "./catalog";
+import type { Transaction } from "./types";
 
 /** Filters carried in the /transactions URL. */
 export type TransactionFilter = Partial<Record<"category" | "merchant" | "method" | "show", string>>;
@@ -19,11 +19,9 @@ export function filterTransactions(all: Transaction[], f: TransactionFilter) {
 }
 
 export function describeFilter(f: TransactionFilter, matches: Transaction[]): { name: string; color: string; icon: IconName } {
-  const category = CATEGORIES[f.category as CategoryId];
-  const card = CARDS[f.method as CardId];
-  if (category) return category;
-  if (card) return { name: card.name, color: card.color, icon: "card" };
-  if (f.merchant) return { ...CATEGORIES[matches[0]?.category ?? "groceries"], name: f.merchant };
+  if (f.category) return categoryLook(f.category);
+  if (f.method) return methodLook(f.method);
+  if (f.merchant) return { ...categoryLook(matches[0]?.category ?? ""), name: f.merchant };
   if (f.show === "large") return { name: "Large Purchases", color: COLORS.gray, icon: "receipt" };
   if (f.show === "usd") return { name: "Paid in USD", color: COLORS.green, icon: "dollar" };
   return { name: "Transactions", color: COLORS.gray, icon: "receipt" };

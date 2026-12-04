@@ -8,16 +8,19 @@ import { HEADER, TransactionList, useTitleHidden } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { dayMonth } from "@/lib/dates";
 import { formatAmount, formatCompact, sum } from "@/lib/format";
-import { dayView, inCategoryOrder, thisMonthView, weekView } from "@/lib/spending";
-import type { Bill, Transaction } from "@/lib/types";
+import { dayView, thisMonthView, weekView } from "@/lib/spending";
+import type { Transaction } from "@/lib/types";
 
 const PERIODS = { Day: dayView, Week: weekView, Month: thisMonthView };
 const PERIOD_NAMES = Object.keys(PERIODS) as (keyof typeof PERIODS)[];
 
-export function HomeScreen({ transactions, bills, billHistory }: { transactions: Transaction[]; bills: Bill[]; billHistory: number[] }) {
+type Bills = { bills: Transaction[]; billHistory: number[] };
+
+/** `transactions` covers this week and month. */
+export function HomeScreen({ today, transactions, latest, bills, billHistory }: Bills & { today: string; transactions: Transaction[]; latest: Transaction[] }) {
   const [periodName, setPeriodName] = useState<keyof typeof PERIODS>("Week");
   const titleHidden = useTitleHidden();
-  const period = PERIODS[periodName](transactions, "category");
+  const period = PERIODS[periodName](transactions, "category", today);
 
   return (
     <div className="flex flex-col gap-5">
@@ -42,7 +45,7 @@ export function HomeScreen({ transactions, bills, billHistory }: { transactions:
       </div>
 
       <div className="rounded-card bg-card p-4">
-        <BarChart key={periodName} kicker="Total" columns={inCategoryOrder(period.columns)}>
+        <BarChart key={periodName} kicker="Total" columns={period.columns}>
           <ChartSummary label="Total Spending" total={period.total} note={period.note} />
         </BarChart>
       </div>
@@ -51,19 +54,20 @@ export function HomeScreen({ transactions, bills, billHistory }: { transactions:
 
       <section className="flex flex-col gap-2">
         <h2 className="mt-2 ml-1 text-title2">Latest Transactions</h2>
-        <TransactionList transactions={transactions} showMethod />
+        <TransactionList transactions={latest} today={today} showMethod />
       </section>
     </div>
   );
 }
 
-function BillsOverview({ bills, billHistory }: { bills: Bill[]; billHistory: number[] }) {
-  const { paid, openPaySheet } = useWallet();
-  const next = bills.find((b) => !paid.includes(b.id));
-  const total = sum(bills, (b) => b.amount);
-  const left = sum(bills.filter((b) => !paid.includes(b.id)), (b) => b.amount);
+function BillsOverview({ bills, billHistory }: Bills) {
+  const { openPaySheet } = useWallet();
+  const next = bills.find((b) => !b.paid);
+  const inPesos = bills.filter((b) => b.currency === "ARS");
+  const total = sum(inPesos, (b) => b.amount);
+  const left = sum(inPesos.filter((b) => !b.paid), (b) => b.amount);
   const months = [...billHistory, total - left];
-  const max = Math.max(...billHistory, total);
+  const max = Math.max(...billHistory, total, 1);
 
   return (
     <section className="flex flex-col gap-2">
@@ -90,9 +94,9 @@ function BillsOverview({ bills, billHistory }: { bills: Bill[]; billHistory: num
         <div className="flex flex-col justify-between gap-4 rounded-card bg-card px-4 pt-3.5 pb-4">
           <div className="flex flex-col">
             <span className="text-subhead">{next ? "Payment Due" : "Nothing Due"}</span>
-            <span className="text-figure">{next ? dayMonth(next.due) : "—"}</span>
-            <span className="mt-1.5 text-footnote text-secondary">{next?.name ?? "All bills paid"}</span>
-            <span className="text-subhead font-semibold">{formatAmount(next?.amount ?? 0)}</span>
+            <span className="text-figure">{next ? dayMonth(next.date) : "—"}</span>
+            <span className="mt-1.5 text-footnote text-secondary">{next?.merchant ?? "All bills paid"}</span>
+            <span className="text-subhead font-semibold">{formatAmount(next?.amount ?? 0, next?.currency)}</span>
           </div>
           <button type="button" disabled={!next} onClick={() => next && openPaySheet(next)} className="min-h-11 rounded-full bg-fill font-semibold disabled:text-disabled">
             {next ? "Pay" : "All Paid"}

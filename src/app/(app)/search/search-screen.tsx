@@ -4,19 +4,23 @@ import { useState } from "react";
 import { Icon, Tile, type IconName } from "@/components/icon";
 import { ScreenLink } from "@/components/screen-transition";
 import { List, Row, RowText, useGoBack } from "@/components/ui";
-import { CATEGORIES, CATEGORY_IDS } from "@/lib/catalog";
+import { categoryLook } from "@/lib/catalog";
 import { transactionsHref } from "@/lib/filters";
 import { relativeDate } from "@/lib/dates";
 import { formatAmount } from "@/lib/format";
 import type { Transaction } from "@/lib/types";
 
 const SUGGESTIONS = [
-  { label: "Recurring Bills", href: transactionsHref({ category: "subs" }) },
+  { label: "Recurring Bills", href: transactionsHref({ category: "Membresías" }) },
   { label: "Large Purchases", href: transactionsHref({ show: "large" }) },
-  { label: "Paid in USD (Deel)", href: transactionsHref({ show: "usd" }) },
+  { label: "Paid in USD", href: transactionsHref({ show: "usd" }) },
 ];
 
-export function SearchScreen({ transactions }: { transactions: Transaction[] }) {
+/** Shelves show this many categories and merchants, the most used first. */
+const SHELF_SIZE = 15;
+const MAX_RESULTS = 50;
+
+export function SearchScreen({ today, transactions }: { today: string; transactions: Transaction[] }) {
   const [query, setQuery] = useState("");
   const goBack = useGoBack();
   const text = query.trim().toLowerCase();
@@ -25,7 +29,7 @@ export function SearchScreen({ transactions }: { transactions: Transaction[] }) 
     <>
       <h1 className="sr-only">Search</h1>
       <div className="flex flex-col gap-7 pt-[calc(env(safe-area-inset-top)+16px)]">
-        {text ? <Results transactions={transactions} text={text} /> : <Browse transactions={transactions} />}
+        {text ? <Results today={today} transactions={transactions} text={text} /> : <Browse transactions={transactions} />}
       </div>
       <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+20px)] mx-auto flex max-w-column gap-2.5 px-3">
         <label className="flex h-13 min-w-0 flex-1 items-center gap-2 rounded-full px-4 glass">
@@ -40,15 +44,15 @@ export function SearchScreen({ transactions }: { transactions: Transaction[] }) 
   );
 }
 
-function Results({ transactions, text }: { transactions: Transaction[]; text: string }) {
-  const results = transactions.filter((t) => [t.merchant, CATEGORIES[t.category].name, t.location].some((field) => field.toLowerCase().includes(text)));
+function Results({ today, transactions, text }: { today: string; transactions: Transaction[]; text: string }) {
+  const results = transactions.filter((t) => [t.merchant, t.category].some((field) => field.toLowerCase().includes(text)));
   return (
     <section className="flex flex-col gap-2">
       <h2 className="ml-2 text-title2">{results.length ? `${results.length} Results` : "No Results"}</h2>
       <List>
-        {results.map((t) => (
-          <Row key={t.id} href={`/transactions/${t.id}`} tile={<Tile {...CATEGORIES[t.category]} />}>
-            <RowText title={t.merchant} lines={[relativeDate(t.date)]} />
+        {results.slice(0, MAX_RESULTS).map((t) => (
+          <Row key={t.id} href={`/transactions/${t.id}`} tile={<Tile {...categoryLook(t.category)} />}>
+            <RowText title={t.merchant} lines={[relativeDate(t.date, today)]} />
             {formatAmount(t.amount, t.currency)}
           </Row>
         ))}
@@ -57,8 +61,15 @@ function Results({ transactions, text }: { transactions: Transaction[]; text: st
   );
 }
 
+/** One transaction for each of the most common categories or merchants. */
+function mostUsed(transactions: Transaction[], by: "category" | "merchant") {
+  const groups = Map.groupBy(transactions, (t) => t[by]);
+  return [...groups.values()].sort((a, b) => b.length - a.length).slice(0, SHELF_SIZE).map(([first]) => first);
+}
+
 function Browse({ transactions }: { transactions: Transaction[] }) {
-  const merchants = [...new Map(transactions.map((t) => [t.merchant, t.category])).entries()];
+  const categories = mostUsed(transactions, "category");
+  const merchants = mostUsed(transactions, "merchant");
   return (
     <>
       <section>
@@ -70,8 +81,8 @@ function Browse({ transactions }: { transactions: Transaction[] }) {
           </ScreenLink>
         ))}
       </section>
-      <TileShelf title="Categories" items={CATEGORY_IDS.map((id) => ({ ...CATEGORIES[id], href: transactionsHref({ category: id }) }))} />
-      <TileShelf title="Merchants" items={merchants.map(([name, category]) => ({ ...CATEGORIES[category], name, href: transactionsHref({ merchant: name }) }))} />
+      <TileShelf title="Categories" items={categories.map(({ category }) => ({ ...categoryLook(category), href: transactionsHref({ category }) }))} />
+      <TileShelf title="Merchants" items={merchants.map(({ merchant, category }) => ({ ...categoryLook(category), name: merchant, href: transactionsHref({ merchant }) }))} />
     </>
   );
 }
