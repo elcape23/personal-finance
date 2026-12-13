@@ -147,6 +147,16 @@
   animation: dim-in 0.3s;
   transition: background-color 0.3s;
 }
+/* The steps of a sheet slide in from the side they come from. */
+.sheet-step {
+  animation: 0.32s var(--ease-ios) both;
+}
+.sheet-step[data-direction="forward"] {
+  animation-name: step-from-right;
+}
+.sheet-step[data-direction="back"] {
+  animation-name: step-from-left;
+}
 .sheet[data-closing] > div {
   transform: translateY(100%);
 }
@@ -211,13 +221,20 @@ html[data-slide="pop"]::view-transition-new(root) {
 @keyframes from-below {
   from { transform: translateY(100%); }
 }
+@keyframes step-from-right {
+  from { transform: translateX(40px); opacity: 0; }
+}
+@keyframes step-from-left {
+  from { transform: translateX(-40px); opacity: 0; }
+}
 @keyframes dim-in {
   from { background-color: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet > div,
-  .sheet::backdrop {
+  .sheet::backdrop,
+  .sheet-step {
     animation: none;
     transition: none;
   }

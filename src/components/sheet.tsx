@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type TouchEvent } from "react";
 
 /** A panel that slides up from the bottom. Drag it down, or tap outside, to close it. */
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: (close: () => void) => ReactNode }) {
@@ -9,11 +9,19 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
   const { offset, dragged, handlers } = useDragDown(() => setClosing(true));
   const aboveKeyboard = useAreaAboveKeyboard();
 
-  useEffect(() => {
+  // A layout effect, so the field is focused during the tap that opened the sheet and the keyboard comes up.
+  useLayoutEffect(() => {
     const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
+    if (!element) return;
+    // Without this, opening focuses the first field the native way, and iPhones push the whole page up for the keyboard.
+    element.setAttribute("autofocus", "");
+    element.showModal();
+    const field = element.querySelector<HTMLElement>("[data-autofocus]");
+    if (field) focusInPlace(field);
+    return () => element.close();
   }, []);
+
+  useLockedPage();
 
   useEffect(() => {
     if (!closing) return;
@@ -29,6 +37,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
       data-keyboard={aboveKeyboard ? true : undefined}
       onCancel={(event) => { event.preventDefault(); setClosing(true); }}
       onClick={(event) => { if (event.target === event.currentTarget && !dragged()) setClosing(true); }}
+      onTouchEnd={focusTappedField}
       {...handlers}
       style={aboveKeyboard}
       className="sheet mx-auto h-full max-h-none w-full max-w-column touch-none flex-col justify-end overflow-visible bg-transparent text-label select-none open:flex [--color-card:var(--color-sheet-card)] [--color-separator:var(--color-sheet-separator)]"
@@ -43,6 +52,37 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
       </div>
     </dialog>
   );
+}
+
+const TYPED_FIELD = "input:not([type=radio],[type=checkbox],[type=date],[type=button]), textarea";
+
+/**
+ * Focuses a text field without the page moving. iPhones scroll the whole page up to keep
+ * a focused field above the keyboard; one that is at the top of the screen as it gets focus
+ * is already above it, so for that moment it is moved there. The sheet then fits itself above the keyboard.
+ */
+export function focusInPlace(field: HTMLElement) {
+  field.style.transform = "translateY(-2000px)";
+  field.focus({ preventScroll: true });
+  requestAnimationFrame(() => { field.style.transform = ""; });
+}
+
+/** Tapping a text field focuses it in place, instead of the browser's way. */
+function focusTappedField(event: TouchEvent<HTMLElement>) {
+  const field = event.target as HTMLElement;
+  if (!field.matches(TYPED_FIELD) || field === document.activeElement || (field as HTMLInputElement).disabled) return;
+  event.preventDefault(); // Stops the browser focusing it.
+  focusInPlace(field);
+}
+
+/** Keeps the page behind a sheet from scrolling. */
+function useLockedPage() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => { root.style.overflow = before; };
+  }, []);
 }
 
 /**
